@@ -1,0 +1,2815 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1020">
+<title>Nico & Neo Bingo</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #0b1020;
+  --surface: rgba(255, 255, 255, 0.06);
+  --surface-strong: rgba(255, 255, 255, 0.10);
+  --line: rgba(255, 255, 255, 0.12);
+  --text: #eef2ff;
+  --muted: #9aa5c4;
+
+  --accent: #7c5cff;
+  --accent-2: #22d3ee;
+  --pink: #ff4d8d;
+  --green: #22c55e;
+  --gold: #facc15;
+
+  /* Klassiska BINGO-färger per bokstav */
+  --B: #3b82f6;
+  --I: #ef4444;
+  --N: #a855f7;
+  --G: #22c55e;
+  --O: #f59e0b;
+
+  --radius: 20px;
+  --shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.6);
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(900px 600px at 10% -10%, rgba(124, 92, 255, 0.35), transparent 60%),
+    radial-gradient(800px 500px at 110% 10%, rgba(34, 211, 238, 0.22), transparent 60%),
+    radial-gradient(700px 600px at 50% 120%, rgba(255, 77, 141, 0.18), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+  padding: 20px 16px 40px;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ---------- Rubrik ---------- */
+
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 6px 0 4px;
+}
+
+.brand-balls {
+  display: flex;
+  gap: 4px;
+}
+
+.brand-balls span {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: inset -2px -3px 4px rgba(0,0,0,0.25), 0 0 12px currentColor;
+}
+
+.brand-balls span:nth-child(1) { background: var(--B); color: var(--B); }
+.brand-balls span:nth-child(2) { background: var(--I); color: var(--I); }
+.brand-balls span:nth-child(3) { background: var(--N); color: var(--N); }
+.brand-balls span:nth-child(4) { background: var(--G); color: var(--G); }
+.brand-balls span:nth-child(5) { background: var(--O); color: var(--O); }
+
+h1 {
+  margin: 0;
+  font-size: clamp(30px, 5.2vw, 56px);
+  font-weight: 900;
+  letter-spacing: -1.5px;
+  line-height: 1.05;
+  background: linear-gradient(100deg, #ffffff 10%, #c4b5fd 45%, #67e8f9 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ---------- Glaspaneler ---------- */
+
+.glass,
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.panel { padding: 18px; }
+
+.panel h3 {
+  margin: 0 0 14px;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ---------- Kontroller ---------- */
+
+.controls {
+  padding: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.settings-row,
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.settings-row > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.field-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+label, select, input, button { font-family: inherit; font-size: 15px; }
+
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 44px;
+  padding: 0 38px 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23c7d2fe' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center,
+    var(--surface-strong);
+}
+
+select option { color: #111827; background: #fff; }
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+
+.switch input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 46px;
+  height: 26px;
+  margin: 0;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.18);
+  position: relative;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.switch input::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s;
+}
+
+.switch input:checked { background: var(--green); }
+.switch input:checked::after { transform: translateX(20px); }
+
+button,
+.action-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-strong);
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.15s, background 0.15s, box-shadow 0.15s, border-color 0.15s;
+}
+
+button:hover:not(:disabled),
+.action-link:hover {
+  background: rgba(255,255,255,0.16);
+  transform: translateY(-1px);
+}
+
+button:active:not(:disabled) { transform: translateY(1px) scale(0.98); }
+
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--accent-2);
+  outline-offset: 2px;
+}
+
+.btn-primary {
+  border: none;
+  background: linear-gradient(135deg, #22c55e, #10b981);
+  box-shadow: 0 10px 24px -10px rgba(34, 197, 94, 0.8);
+  color: #04130a;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #34d399, #22c55e);
+}
+
+.btn-bingo {
+  border: none;
+  padding: 0 24px;
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  background: linear-gradient(135deg, var(--pink), var(--accent));
+  box-shadow: 0 12px 28px -10px rgba(255, 77, 141, 0.9);
+  color: #fff;
+}
+
+.btn-bingo:hover:not(:disabled) {
+  background: linear-gradient(135deg, #ff6aa2, #8f74ff);
+}
+
+/* ---------- Musik ---------- */
+
+.music-panel {
+  padding: 10px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.music-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.music-buttons {
+  display: flex;
+  gap: 6px;
+}
+
+.music-buttons button {
+  width: 44px;
+  padding: 0;
+  font-size: 18px;
+  border-radius: 50%;
+}
+
+.music-buttons button.active {
+  background: var(--accent);
+  border-color: transparent;
+  box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.35);
+}
+
+.volume {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#musicVolume {
+  width: 120px;
+  accent-color: var(--accent);
+}
+
+#volumeValue {
+  min-width: 40px;
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+#musicStatus {
+  font-size: 13px;
+  color: var(--muted);
+  min-height: 17px;
+}
+
+/* ---------- Scen: kula + nummertavla ---------- */
+
+.stage-grid {
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) 1fr;
+  gap: 16px;
+}
+
+.stage {
+  padding: 22px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  position: relative;
+  overflow: hidden;
+}
+
+#statusBar {
+  display: inline-flex;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(124, 92, 255, 0.18);
+  border: 1px solid rgba(124, 92, 255, 0.35);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: #ddd6fe;
+}
+
+#statusBar:empty { display: none; }
+
+#currentArea {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Den stora bingokulan */
+#current {
+  --ball: #64748b;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255,255,255,0.75), transparent 28%),
+    radial-gradient(circle at 50% 55%, var(--ball), color-mix(in srgb, var(--ball) 45%, #000) 100%);
+  box-shadow:
+    0 30px 60px -20px color-mix(in srgb, var(--ball) 80%, transparent),
+    inset -10px -16px 30px rgba(0,0,0,0.3);
+  transition: background 0.4s, box-shadow 0.4s;
+}
+
+#current::before {
+  content: "";
+  position: absolute;
+  inset: 26%;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: inset 0 -4px 10px rgba(0,0,0,0.12);
+}
+
+#current-letter,
+#current-number {
+  position: relative;
+  z-index: 1;
+  line-height: 1;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+#current-letter {
+  font-size: 26px;
+  color: var(--ball);
+}
+
+#current-number {
+  font-size: 56px;
+  letter-spacing: -2px;
+}
+
+#current-number:empty { display: none; }
+
+#current.empty #current-letter {
+  font-size: 44px;
+  color: #94a3b8;
+}
+
+#current[data-letter="B"] { --ball: var(--B); }
+#current[data-letter="I"] { --ball: var(--I); }
+#current[data-letter="N"] { --ball: var(--N); }
+#current[data-letter="G"] { --ball: var(--G); }
+#current[data-letter="O"] { --ball: var(--O); }
+
+#current.pop { animation: pop 0.6s cubic-bezier(.2,1.4,.4,1); }
+
+@keyframes pop {
+  0%   { transform: scale(0.4) rotate(-90deg); opacity: 0; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+#remainingCount {
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+#remainingCount:empty { display: none; }
+
+#winnerTop {
+  max-width: 100%;
+  font-size: 20px;
+  font-weight: 900;
+  padding: 12px 18px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.25), rgba(255, 77, 141, 0.25));
+  border: 1px solid rgba(250, 204, 21, 0.5);
+  color: #fff7cc;
+  animation: glow 1.6s ease-in-out infinite alternate;
+}
+
+#winnerTop:empty { display: none; }
+
+@keyframes glow {
+  from { box-shadow: 0 0 0 rgba(250, 204, 21, 0); }
+  to   { box-shadow: 0 0 30px rgba(250, 204, 21, 0.45); }
+}
+
+#currentButtons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+#continueBtn,
+#actionBtn { display: none; }
+
+#continueBtn {
+  border: none;
+  background: linear-gradient(135deg, var(--accent-2), var(--accent));
+  color: #fff;
+}
+
+#actionBtn {
+  border: none;
+  background: linear-gradient(135deg, var(--gold), #fb923c);
+  color: #1c1300;
+}
+
+/* Senast dragna kulor */
+.recent {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  min-height: 40px;
+}
+
+.mini-ball {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 800;
+  color: #fff;
+  background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.5), transparent 35%), var(--c);
+  box-shadow: inset -3px -4px 8px rgba(0,0,0,0.25);
+}
+
+.mini-ball:nth-child(2) { opacity: 0.85; }
+.mini-ball:nth-child(3) { opacity: 0.7; }
+.mini-ball:nth-child(4) { opacity: 0.55; }
+.mini-ball:nth-child(5) { opacity: 0.4; }
+
+/* Nummertavla 1–75 */
+.board {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.board-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.board-head h3 { margin: 0; }
+
+#drawnCount {
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+#numberBoard {
+  display: grid;
+  grid-template-columns: auto repeat(15, 1fr);
+  gap: 5px;
+  flex: 1;
+  align-content: center;
+}
+
+.nb-letter {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  border-radius: 10px;
+  font-weight: 900;
+  font-size: 18px;
+  color: #fff;
+  background: var(--c);
+}
+
+.nb-cell {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: clamp(10px, 1.1vw, 14px);
+  font-weight: 700;
+  color: rgba(255,255,255,0.35);
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.06);
+  transition: background 0.3s, color 0.3s, transform 0.3s;
+}
+
+.nb-cell.on {
+  color: #fff;
+  background: var(--c);
+  border-color: transparent;
+  box-shadow: 0 4px 12px -4px var(--c);
+}
+
+.nb-cell.last {
+  transform: scale(1.18);
+  box-shadow: 0 0 0 3px #fff, 0 0 20px var(--c);
+}
+
+/* Den ursprungliga historiktexten finns kvar för skärmläsare */
+#history {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Vuxenläge ---------- */
+
+#adultPlayersConfig {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 10px;
+}
+
+.adult-player-config {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 8px 8px 14px;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--line);
+}
+
+.adult-player-config label {
+  white-space: nowrap;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.6px;
+}
+
+.adult-player-config select { min-height: 38px; font-size: 14px; }
+
+#adultPots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.pot-box {
+  border-radius: 16px;
+  padding: 16px 18px;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 900;
+  position: relative;
+  overflow: hidden;
+}
+
+.pot-box::after {
+  content: "";
+  position: absolute;
+  right: -30px;
+  top: -30px;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.15);
+}
+
+.pot1 { background: linear-gradient(135deg, #06b6d4, #3b82f6); }
+.pot2 { background: linear-gradient(135deg, #22c55e, #0d9488); }
+.pot3 { background: linear-gradient(135deg, #f43f5e, #a855f7); }
+
+.pot-box small {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+/* ---------- Bingobrickor ---------- */
+
+#cards { width: 100%; }
+
+#cards:empty { display: none; }
+
+.flat-card-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+
+.adult-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 14px;
+}
+
+.adult-player-column {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+}
+
+.adult-player-title {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-align: center;
+  margin-bottom: 12px;
+  color: var(--muted);
+}
+
+.adult-player-cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.bingo-card {
+  background: #fff;
+  color: #0f172a;
+  border-radius: 16px;
+  padding: 10px;
+  box-shadow: 0 14px 30px -14px rgba(0,0,0,0.7);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.bingo-card.winner-card {
+  background: linear-gradient(135deg, #fde047, #fb923c);
+  transform: translateY(-4px) scale(1.03);
+  box-shadow: 0 0 0 3px #fde047, 0 0 40px rgba(250, 204, 21, 0.6);
+  animation: winner 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes winner {
+  to { box-shadow: 0 0 0 3px #fff, 0 0 60px rgba(250, 204, 21, 0.85); }
+}
+
+.card-title {
+  text-align: center;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #64748b;
+  margin-bottom: 8px;
+}
+
+.winner-card .card-title { color: #7c2d12; }
+
+.bingo-card table {
+  border-collapse: separate;
+  border-spacing: 3px;
+}
+
+.bingo-card th,
+.bingo-card td {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  text-align: center;
+  vertical-align: middle;
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 9px;
+}
+
+.bingo-card th {
+  color: #fff;
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.bingo-card th:nth-child(1) { background: var(--B); }
+.bingo-card th:nth-child(2) { background: var(--I); }
+.bingo-card th:nth-child(3) { background: var(--N); }
+.bingo-card th:nth-child(4) { background: var(--G); }
+.bingo-card th:nth-child(5) { background: var(--O); }
+
+.bingo-card td { background: #f1f5f9; }
+
+.bingo-card td.marked {
+  background: radial-gradient(circle, #ff4d8d 0 58%, #ffe4ef 60%);
+  color: #fff;
+  animation: daub 0.35s ease-out;
+}
+
+.bingo-card td.completed {
+  background: radial-gradient(circle, #16a34a 0 58%, #bbf7d0 60%);
+  color: #fff;
+}
+
+@keyframes daub {
+  from { transform: scale(0.4); }
+  to   { transform: scale(1); }
+}
+
+/* ---------- Statistik ---------- */
+
+.stats-scroll { overflow-x: auto; }
+
+.stats-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-table th,
+.stats-table td {
+  padding: 10px 12px;
+  text-align: center;
+  font-size: 14px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.stats-table th {
+  font-size: 12px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.stats-table td:first-child { text-align: left; font-weight: 700; }
+
+.stats-table tbody tr:hover { background: rgba(255,255,255,0.04); }
+
+.hidden { display: none !important; }
+
+/* ---------- Konfetti ---------- */
+
+#confetti {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+}
+
+/* ---------- Mobil ---------- */
+
+@media (max-width: 900px) {
+  .stage-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 700px) {
+  body { padding: 12px 10px 30px; }
+
+  .controls,
+  .music-panel { justify-content: center; }
+
+  .settings-row,
+  .action-row { justify-content: center; }
+
+  .action-row button,
+  .action-row .action-link {
+    flex: 1 1 calc(50% - 10px);
+    padding: 0 10px;
+    font-size: 14px;
+  }
+
+  .action-row .btn-bingo { flex-basis: 100%; }
+
+  #current { width: 170px; height: 170px; }
+  #current-number { font-size: 48px; }
+
+  #numberBoard { gap: 3px; }
+  .nb-letter { width: 22px; font-size: 13px; border-radius: 6px; }
+  .nb-cell { font-size: 9px; }
+
+  #winnerTop { font-size: 17px; }
+
+  .bingo-card th,
+  .bingo-card td { width: 28px; height: 28px; font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header class="brand">
+  <div class="brand-balls" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+  <h1>Nico &amp; Neo Bingo</h1>
+</header>
+
+<section class="glass controls">
+
+  <div class="settings-panel">
+    <div class="settings-row">
+
+      <div>
+        <label class="field-label" for="gameMode">Spelläge</label>
+        <select id="gameMode">
+          <option value="standard">Standard Bingo</option>
+          <option value="three-level">Bingo 3 nivåer</option>
+          <option value="adult">Bingo 3 nivå VUXEN</option>
+          <option value="paper">Pappersbingo</option>
+        </select>
+      </div>
+
+      <div id="normalSettings">
+        <label class="field-label" for="playerCount">Brickor</label>
+        <select id="playerCount">
+          <option value="0">0</option>
+          <option value="1">1</option>
+          <option value="2" selected>2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+          <option value="6">6</option>
+          <option value="7">7</option>
+          <option value="8">8</option>
+          <option value="9">9</option>
+          <option value="10">10</option>
+        </select>
+      </div>
+
+      <div id="adultSettingsTop" class="hidden">
+        <label class="switch">
+          <input type="checkbox" id="moneyEnabled">
+          Spela med pengar
+        </label>
+      </div>
+
+      <div id="paperSettings" class="hidden">
+        <label class="field-label" for="paperSpeed">Tid mellan nummer</label>
+        <select id="paperSpeed">
+          <option value="3000">3 sek</option>
+          <option value="5000" selected>5 sek</option>
+          <option value="7000">7 sek</option>
+          <option value="10000">10 sek</option>
+          <option value="15000">15 sek</option>
+          <option value="20000">20 sek</option>
+          <option value="30000">30 sek</option>
+        </select>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="action-row">
+    <button id="startBtn" class="btn-primary" type="button">▶ Starta</button>
+    <button id="resetBtn" type="button">⏹ Stoppa/Återställ</button>
+    <button id="toggleSpeakBtn" type="button">🔊 Tal: Av</button>
+    <a
+      id="printBtn"
+      class="action-link"
+      href="https://bingoo-8vrz.onrender.com/bingo.pdf"
+      target="_blank"
+      rel="noopener noreferrer"
+    >🖨️ Skriv ut brickor</a>
+    <button id="bingoBtn" class="btn-bingo" type="button">🎉 BINGO</button>
+  </div>
+
+</section>
+
+<section class="glass music-panel">
+
+  <div class="music-row">
+    <label class="field-label" for="musicSelect">🎵 Musik</label>
+
+    <select id="musicSelect">
+      <option value="off">Musik av</option>
+      <option value="background.mp3" selected>Original</option>
+      <option value="background1.mp3">Bakgrund 1</option>
+      <option value="background2.mp3">Bakgrund 2</option>
+      <option value="background3.mp3">Bakgrund 3</option>
+      <option value="halloween.mp3">Halloween</option>
+      <option value="jazz.mp3">Jazz</option>
+      <option value="jazz1.mp3">Jazz 1</option>
+      <option value="jazz2.mp3">Jazz 2</option>
+    </select>
+
+    <div class="music-buttons">
+      <button id="prevMusicBtn" type="button" title="Föregående låt" aria-label="Föregående låt">⏮️</button>
+      <button id="playPauseMusicBtn" type="button" title="Pausa eller spela" aria-label="Pausa eller spela">▶️</button>
+      <button id="nextMusicBtn" type="button" title="Nästa låt" aria-label="Nästa låt">⏭️</button>
+      <button id="repeatMusicBtn" type="button" title="Upprepa samma låt" aria-label="Upprepa samma låt">🔁</button>
+    </div>
+
+    <div class="volume">
+      <label for="musicVolume" aria-label="Volym">🔈</label>
+      <input type="range" id="musicVolume" min="0" max="100" value="30">
+      <span id="volumeValue">30%</span>
+    </div>
+  </div>
+
+  <div id="musicStatus" aria-live="polite"></div>
+
+</section>
+
+<div class="stage-grid">
+
+  <section class="glass stage">
+
+    <div id="statusBar"></div>
+
+    <div id="currentArea">
+
+      <div id="current" class="empty" aria-live="polite">
+        <div id="current-letter">-</div>
+        <div id="current-number"></div>
+      </div>
+
+      <div id="remainingCount"></div>
+      <div id="winnerTop"></div>
+
+      <div id="currentButtons">
+        <button id="continueBtn" type="button">Fortsätt ▶</button>
+        <button id="actionBtn" type="button">Starta nytt spel</button>
+      </div>
+
+    </div>
+
+    <div class="recent" id="recentBalls" aria-hidden="true"></div>
+
+  </section>
+
+  <section class="glass board">
+    <div class="board-head">
+      <h3>Dragna nummer</h3>
+      <span id="drawnCount">0 / 75</span>
+    </div>
+    <div id="numberBoard" aria-hidden="true"></div>
+    <div id="history"></div>
+  </section>
+
+</div>
+
+<div id="adultConfigWrap" class="hidden">
+  <div class="panel">
+    <h3>Vuxenläge – välj brickor per spelare</h3>
+    <div id="adultPlayersConfig"></div>
+  </div>
+</div>
+
+<div id="adultPotsWrap" class="hidden">
+  <div class="panel">
+    <h3>Pottar</h3>
+    <div id="adultPots"></div>
+  </div>
+</div>
+
+<div id="cards"></div>
+
+<div id="adultStatsWrap" class="hidden">
+  <div class="panel">
+    <h3>Statistik</h3>
+    <div class="stats-scroll" id="adultStats"></div>
+  </div>
+</div>
+
+</div>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<audio id="bgm" preload="auto"></audio>
+<audio id="ding" src="https://bingoo-8vrz.onrender.com/audio/ding.mp3"></audio>
+<audio id="bingoSound" src="https://bingoo-8vrz.onrender.com/audio/bingo.mp3"></audio>
+
+<script>
+"use strict";
+
+/* Ljudfiler och PDF hämtas från den gamla sajten (repot Noware87/bingoo på Render) */
+const FILE_BASE = "https://bingoo-8vrz.onrender.com/";
+const AUDIO_BASE = FILE_BASE + "audio/";
+
+/* =====================================================
+   GRUNDINSTÄLLNINGAR
+===================================================== */
+
+const ranges = {
+  B: [1, 15],
+  I: [16, 30],
+  N: [31, 45],
+  G: [46, 60],
+  O: [61, 75]
+};
+
+const allNumbers = Array.from(
+  { length: 75 },
+  (_, i) => i + 1
+);
+
+const $ = id => document.getElementById(id);
+
+function shuffle(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
+}
+
+function getLetter(number) {
+  if (number <= 15) return "B";
+  if (number <= 30) return "I";
+  if (number <= 45) return "N";
+  if (number <= 60) return "G";
+  return "O";
+}
+
+function isAdultMode() {
+  return $("gameMode").value === "adult";
+}
+
+function isPaperMode() {
+  return $("gameMode").value === "paper";
+}
+
+function isThreeLevelMode() {
+  return $("gameMode").value === "three-level";
+}
+
+/* =====================================================
+   MUSIKSPELARE
+===================================================== */
+
+const musicFiles = [
+  "background.mp3",
+  "background1.mp3",
+  "background2.mp3",
+  "background3.mp3",
+  "halloween.mp3",
+  "jazz.mp3",
+  "jazz1.mp3",
+  "jazz2.mp3"
+];
+
+const bgm = $("bgm");
+const musicSelect = $("musicSelect");
+const musicVolume = $("musicVolume");
+const musicStatus = $("musicStatus");
+
+let repeatSameSong = false;
+let musicStarted = false;
+let musicPausedByUser = false;
+
+function saveMusicSettings() {
+  try {
+    localStorage.setItem("bingoMusic", musicSelect.value);
+    localStorage.setItem("bingoMusicVolume", musicVolume.value);
+    localStorage.setItem("bingoRepeatSong", repeatSameSong ? "1" : "0");
+  } catch (error) {
+    // Spelet fungerar även om lagring är blockerad.
+  }
+}
+
+function loadMusicSettings() {
+  try {
+    const savedMusic = localStorage.getItem("bingoMusic");
+    const savedVolume = localStorage.getItem("bingoMusicVolume");
+    const savedRepeat = localStorage.getItem("bingoRepeatSong");
+
+    if (savedMusic && musicFiles.includes(savedMusic)) {
+      musicSelect.value = savedMusic;
+    }
+
+    if (savedMusic === "off") {
+      musicSelect.value = "off";
+    }
+
+    if (savedVolume !== null) {
+      const value = Number(savedVolume);
+      if (Number.isFinite(value)) {
+        musicVolume.value = Math.max(0, Math.min(100, value));
+      }
+    }
+
+    repeatSameSong = savedRepeat === "1";
+  } catch (error) {
+    repeatSameSong = false;
+  }
+
+  updateMusicVolume();
+  updateRepeatButton();
+  loadSelectedMusic();
+}
+
+function updateMusicVolume() {
+  bgm.volume = Number(musicVolume.value) / 100;
+  $("volumeValue").textContent = musicVolume.value + "%";
+}
+
+function updateMusicStatus(message = "") {
+  if (message) {
+    musicStatus.textContent = message;
+    return;
+  }
+
+  if (musicSelect.value === "off") {
+    musicStatus.textContent = "Musiken är avstängd";
+    return;
+  }
+
+  const selectedOption = musicSelect.selectedOptions[0];
+  const songName = selectedOption
+    ? selectedOption.textContent
+    : "Okänd låt";
+
+  if (bgm.paused) {
+    musicStatus.textContent = "Pausad: " + songName;
+  } else {
+    musicStatus.textContent = "🎵 Spelar nu: " + songName;
+  }
+}
+
+function updatePlayPauseButton() {
+  const button = $("playPauseMusicBtn");
+
+  if (musicSelect.value === "off" || bgm.paused) {
+    button.textContent = "▶️";
+    button.title = "Spela musik";
+    button.setAttribute("aria-label", "Spela musik");
+  } else {
+    button.textContent = "⏸️";
+    button.title = "Pausa musik";
+    button.setAttribute("aria-label", "Pausa musik");
+  }
+}
+
+function updateRepeatButton() {
+  const button = $("repeatMusicBtn");
+
+  button.classList.toggle("active", repeatSameSong);
+  button.setAttribute("aria-pressed", repeatSameSong ? "true" : "false");
+
+  button.title = repeatSameSong
+    ? "Upprepa samma låt är på"
+    : "Spela nästa låt är på";
+
+  button.setAttribute(
+    "aria-label",
+    repeatSameSong
+      ? "Upprepa samma låt är på"
+      : "Spela nästa låt är på"
+  );
+}
+
+function loadSelectedMusic() {
+  bgm.pause();
+
+  if (musicSelect.value === "off") {
+    bgm.removeAttribute("src");
+    bgm.load();
+    updatePlayPauseButton();
+    updateMusicStatus();
+    return;
+  }
+
+  bgm.src = AUDIO_BASE + musicSelect.value;
+  bgm.load();
+
+  updatePlayPauseButton();
+  updateMusicStatus();
+}
+
+async function playMusic() {
+  if (musicSelect.value === "off") {
+    updatePlayPauseButton();
+    updateMusicStatus();
+    return;
+  }
+
+  if (!bgm.getAttribute("src")) {
+    loadSelectedMusic();
+  }
+
+  try {
+    await bgm.play();
+
+    musicStarted = true;
+    musicPausedByUser = false;
+
+    updatePlayPauseButton();
+    updateMusicStatus();
+  } catch (error) {
+    updatePlayPauseButton();
+
+    updateMusicStatus(
+      "Tryck på ▶️ för att starta musiken om webbläsaren blockerar automatisk uppspelning."
+    );
+  }
+}
+
+function pauseMusic() {
+  bgm.pause();
+  musicPausedByUser = true;
+
+  updatePlayPauseButton();
+  updateMusicStatus();
+}
+
+function changeMusic(direction) {
+  const currentIndex = musicFiles.indexOf(musicSelect.value);
+
+  let nextIndex;
+
+  if (currentIndex === -1) {
+    nextIndex = direction < 0 ? musicFiles.length - 1 : 0;
+  } else {
+    nextIndex =
+      (currentIndex + direction + musicFiles.length) %
+      musicFiles.length;
+  }
+
+  musicSelect.value = musicFiles[nextIndex];
+
+  loadSelectedMusic();
+  saveMusicSettings();
+  playMusic();
+}
+
+function handleMusicEnded() {
+  if (musicSelect.value === "off") return;
+
+  if (repeatSameSong) {
+    bgm.currentTime = 0;
+    playMusic();
+  } else {
+    changeMusic(1);
+  }
+}
+
+function tryAutoplayMusic() {
+  if (musicSelect.value === "off") return;
+  if (musicPausedByUser) return;
+  if (!bgm.paused) return;
+
+  playMusic();
+}
+
+musicSelect.addEventListener("change", () => {
+  musicPausedByUser = false;
+  loadSelectedMusic();
+  saveMusicSettings();
+  playMusic();
+});
+
+musicVolume.addEventListener("input", () => {
+  updateMusicVolume();
+  saveMusicSettings();
+});
+
+$("prevMusicBtn").addEventListener("click", () => {
+  changeMusic(-1);
+});
+
+$("nextMusicBtn").addEventListener("click", () => {
+  changeMusic(1);
+});
+
+$("playPauseMusicBtn").addEventListener("click", () => {
+  if (musicSelect.value === "off") {
+    musicSelect.value = musicFiles[0];
+    loadSelectedMusic();
+    saveMusicSettings();
+    playMusic();
+    return;
+  }
+
+  if (bgm.paused) {
+    playMusic();
+  } else {
+    pauseMusic();
+  }
+});
+
+$("repeatMusicBtn").addEventListener("click", () => {
+  repeatSameSong = !repeatSameSong;
+  updateRepeatButton();
+  saveMusicSettings();
+
+  updateMusicStatus(
+    repeatSameSong
+      ? "🔁 Upprepa samma låt"
+      : "⏭️ Spela nästa låt automatiskt"
+  );
+});
+
+bgm.addEventListener("ended", handleMusicEnded);
+
+bgm.addEventListener("play", () => {
+  updatePlayPauseButton();
+  updateMusicStatus();
+});
+
+bgm.addEventListener("pause", () => {
+  updatePlayPauseButton();
+  updateMusicStatus();
+});
+
+bgm.addEventListener("error", () => {
+  updateMusicStatus(
+    "Kunde inte spela musikfilen. Kontrollera filnamnet i audio-mappen."
+  );
+});
+
+/*
+  Webbläsare tillåter inte alltid automatisk
+  musik med ljud. Därför försöker vi vid
+  sidladdning och sedan vid första interaktion.
+*/
+
+document.addEventListener("pointerdown", tryAutoplayMusic, {
+  once: true
+});
+
+document.addEventListener("keydown", tryAutoplayMusic, {
+  once: true
+});
+
+/* =====================================================
+   BINGO – SPELVARIABLER
+===================================================== */
+
+let remaining = [];
+let drawn = [];
+let intervalId = null;
+
+let speakEnabled = false;
+let currentLevel = 1;
+let waitingForContinue = false;
+let gameFinished = false;
+let gameStarted = false;
+
+let adultHiddenRemoved = [];
+let adultRoundEnded = false;
+let adultRoundPrepared = false;
+let adultRoundPaid = {
+  1: false,
+  2: false,
+  3: false
+};
+
+const adultSession = {
+  round: 1,
+  moneyEnabled: false,
+  pots: {
+    1: 0,
+    2: 0,
+    3: 0
+  },
+  stats: Array.from({ length: 10 }, () => ({
+    bought: 0,
+    spent: 0,
+    wins1: 0,
+    wins2: 0,
+    wins3: 0,
+    won: 0
+  }))
+};
+
+/* =====================================================
+   LJUD FÖR BINGO
+===================================================== */
+
+const ding = $("ding");
+const bingoSound = $("bingoSound");
+
+let activeSpeech = null;
+let speechSequence = 0;
+
+function stopSpeech() {
+  speechSequence++;
+
+  if (activeSpeech) {
+    activeSpeech.pause();
+    activeSpeech = null;
+  }
+}
+
+function playSound(audioElement) {
+  try {
+    audioElement.currentTime = 0;
+    audioElement.play().catch(() => {});
+  } catch (error) {}
+}
+
+function playDrawSound(letter, number) {
+  stopSpeech();
+
+  if (!speakEnabled) {
+    playSound(ding);
+    return;
+  }
+
+  const sequence = speechSequence;
+
+  const letterAudio = new Audio(AUDIO_BASE + letter + ".mp3");
+  activeSpeech = letterAudio;
+
+  letterAudio.addEventListener("ended", () => {
+    if (sequence !== speechSequence) return;
+
+    const numberAudio = new Audio(AUDIO_BASE + number + ".mp3");
+    activeSpeech = numberAudio;
+
+    numberAudio.play().catch(() => {});
+  }, { once: true });
+
+  letterAudio.play().catch(() => {});
+}
+
+/* =====================================================
+   BINGOBRICKOR
+===================================================== */
+
+function buildCardData(rowCount) {
+  const columns = {};
+
+  Object.entries(ranges).forEach(([letter, limits]) => {
+    const numbers = [];
+
+    for (let n = limits[0]; n <= limits[1]; n++) {
+      numbers.push(n);
+    }
+
+    shuffle(numbers);
+    columns[letter] = numbers.slice(0, rowCount);
+  });
+
+  const rows = [];
+
+  for (let row = 0; row < rowCount; row++) {
+    rows.push([
+      columns.B[row],
+      columns.I[row],
+      columns.N[row],
+      columns.G[row],
+      columns.O[row]
+    ]);
+  }
+
+  return rows;
+}
+
+function createCardElement({
+  title,
+  rows,
+  playerIndex = null,
+  playerCardIndex = null,
+  flatIndex = null
+}) {
+  const card = document.createElement("div");
+  card.className = "bingo-card";
+
+  if (playerIndex !== null) {
+    card.dataset.playerIndex = playerIndex;
+  }
+
+  if (playerCardIndex !== null) {
+    card.dataset.playerCardIndex = playerCardIndex;
+  }
+
+  if (flatIndex !== null) {
+    card.dataset.flatIndex = flatIndex;
+  }
+
+  const titleElement = document.createElement("div");
+  titleElement.className = "card-title";
+  titleElement.textContent = title;
+  card.appendChild(titleElement);
+
+  const table = document.createElement("table");
+  const heading = document.createElement("tr");
+
+  ["B", "I", "N", "G", "O"].forEach(letter => {
+    const th = document.createElement("th");
+    th.textContent = letter;
+    heading.appendChild(th);
+  });
+
+  table.appendChild(heading);
+
+  rows.forEach(row => {
+    const tr = document.createElement("tr");
+
+    row.forEach(number => {
+      const td = document.createElement("td");
+      td.textContent = number;
+      tr.appendChild(td);
+    });
+
+    table.appendChild(tr);
+  });
+
+  card.appendChild(table);
+  return card;
+}
+
+function renderNormalCards(count) {
+  $("cards").innerHTML = "";
+
+  const wrapper = document.createElement("div");
+  wrapper.className = "flat-card-wrap";
+
+  for (let i = 0; i < count; i++) {
+    wrapper.appendChild(createCardElement({
+      title: "Bricka " + (i + 1),
+      rows: buildCardData(15),
+      flatIndex: i
+    }));
+  }
+
+  $("cards").appendChild(wrapper);
+}
+
+function createAdultPlayerConfig() {
+  const container = $("adultPlayersConfig");
+  container.innerHTML = "";
+
+  for (let i = 1; i <= 10; i++) {
+    const row = document.createElement("div");
+    row.className = "adult-player-config";
+
+    const label = document.createElement("label");
+    label.textContent = "SPELARE " + i;
+
+    const select = document.createElement("select");
+
+    for (let n = 0; n <= 5; n++) {
+      const option = document.createElement("option");
+
+      option.value = n;
+      option.textContent = n + " brickor";
+
+      if (i <= 2 && n === 1) {
+        option.selected = true;
+      }
+
+      select.appendChild(option);
+    }
+
+    select.addEventListener("change", () => {
+      if (
+        !adultRoundPrepared &&
+        !gameStarted &&
+        !waitingForContinue
+      ) {
+        renderAdultCardsPreview();
+      }
+    });
+
+    row.appendChild(label);
+    row.appendChild(select);
+    container.appendChild(row);
+  }
+}
+
+function getAdultSelections() {
+  return Array.from(
+    $("adultPlayersConfig").querySelectorAll("select")
+  ).map(select => Number(select.value));
+}
+
+function renderAdultCardsPreview() {
+  const container = $("cards");
+  container.innerHTML = "";
+
+  const selections = getAdultSelections();
+
+  const board = document.createElement("div");
+  board.className = "adult-board";
+
+  selections.forEach((count, playerIndex) => {
+    if (count === 0) return;
+
+    const column = document.createElement("div");
+    column.className = "adult-player-column";
+
+    const title = document.createElement("div");
+    title.className = "adult-player-title";
+    title.textContent = "SPELARE " + (playerIndex + 1);
+
+    column.appendChild(title);
+
+    const cardHolder = document.createElement("div");
+    cardHolder.className = "adult-player-cards";
+
+    for (let i = 0; i < count; i++) {
+      cardHolder.appendChild(createCardElement({
+        title: "Bricka " + (i + 1),
+        rows: buildCardData(3),
+        playerIndex,
+        playerCardIndex: i
+      }));
+    }
+
+    column.appendChild(cardHolder);
+    board.appendChild(column);
+  });
+
+  container.appendChild(board);
+}
+
+/* =====================================================
+   MARKERING OCH VINSTKONTROLL
+===================================================== */
+
+function markCards(number) {
+  $("cards").querySelectorAll("td").forEach(cell => {
+    if (Number(cell.textContent) === number) {
+      cell.classList.add("marked");
+    }
+  });
+}
+
+function updateCompletedRowHighlights() {
+  $("cards").querySelectorAll(".bingo-card").forEach(card => {
+    const rows = Array.from(
+      card.querySelectorAll("tr")
+    ).slice(1);
+
+    rows.forEach(row => {
+      const cells = Array.from(row.querySelectorAll("td"));
+
+      const completed =
+        cells.length > 0 &&
+        cells.every(cell => cell.classList.contains("marked"));
+
+      cells.forEach(cell => {
+        cell.classList.toggle("completed", completed);
+      });
+    });
+  });
+}
+
+function getCompletedRowsForCard(card) {
+  const rows = Array.from(
+    card.querySelectorAll("tr")
+  ).slice(1);
+
+  return rows.filter(row => {
+    const cells = Array.from(row.querySelectorAll("td"));
+
+    return (
+      cells.length > 0 &&
+      cells.every(cell => cell.classList.contains("marked"))
+    );
+  }).length;
+}
+
+function getWinnersForLevel(level) {
+  const winners = [];
+
+  $("cards").querySelectorAll(".bingo-card").forEach(card => {
+    if (getCompletedRowsForCard(card) >= level) {
+      winners.push({
+        cardEl: card,
+
+        playerIndex:
+          card.dataset.playerIndex !== undefined
+            ? Number(card.dataset.playerIndex)
+            : null,
+
+        playerCardIndex:
+          card.dataset.playerCardIndex !== undefined
+            ? Number(card.dataset.playerCardIndex)
+            : null,
+
+        flatIndex:
+          card.dataset.flatIndex !== undefined
+            ? Number(card.dataset.flatIndex)
+            : null
+      });
+    }
+  });
+
+  return winners;
+}
+
+function formatWinnerNames(winners) {
+  return winners.map(winner => {
+    if (isAdultMode()) {
+      return (
+        "Spelare " + (winner.playerIndex + 1) +
+        " - Bricka " + (winner.playerCardIndex + 1)
+      );
+    }
+
+    return "Bricka " + (winner.flatIndex + 1);
+  }).join(", ");
+}
+
+function clearWinnerCards() {
+  $("cards").querySelectorAll(".winner-card").forEach(card => {
+    card.classList.remove("winner-card");
+  });
+}
+
+function markWinnerCards(winners) {
+  clearWinnerCards();
+
+  winners.forEach(winner => {
+    winner.cardEl.classList.add("winner-card");
+  });
+}
+
+/* =====================================================
+   HISTORIK OCH STATUS
+===================================================== */
+
+function updateHistory() {
+  if (!drawn.length) {
+    $("history").textContent = "";
+    return;
+  }
+
+  $("history").textContent =
+    "Dragna nummer: " +
+    drawn.map(number => {
+      return getLetter(number) + number;
+    }).join(" - ");
+}
+
+function updateRemainingCount() {
+  if (isAdultMode() || isPaperMode()) {
+    $("remainingCount").textContent =
+      "Kvar att dra: " + remaining.length;
+  } else {
+    $("remainingCount").textContent = "";
+  }
+}
+
+function updateStatus() {
+  if (isPaperMode()) {
+    $("statusBar").textContent = "Pappersbingo";
+  } else if (isAdultMode()) {
+    $("statusBar").textContent =
+      "Bingo 3 nivå VUXEN – Runda " + adultSession.round;
+  } else if (isThreeLevelMode()) {
+    $("statusBar").textContent =
+      "Bingo 3 nivåer – Bingo " + currentLevel;
+  } else {
+    $("statusBar").textContent = "Standard Bingo";
+  }
+}
+
+function stopGame() {
+  if (intervalId !== null) {
+    clearInterval(intervalId);
+    intervalId = null;
+  }
+}
+
+/* =====================================================
+   VUXENBINGO – POTTAR OCH STATISTIK
+===================================================== */
+
+function renderAdultPots() {
+  const container = $("adultPots");
+  container.innerHTML = "";
+
+  [1, 2, 3].forEach(level => {
+    const box = document.createElement("div");
+    box.className = "pot-box pot" + level;
+
+    const value = adultSession.moneyEnabled
+      ? adultSession.pots[level] + " kr"
+      : "Avstängt";
+
+    box.innerHTML =
+      "Pot " + level + ": " + value +
+      "<small>" +
+      (adultRoundPaid[level]
+        ? "Utbetald denna runda"
+        : "Öppen") +
+      "</small>";
+
+    container.appendChild(box);
+  });
+}
+
+function renderAdultStats() {
+  const rows = adultSession.stats.map((stat, index) => {
+    return `
+      <tr>
+        <td>Spelare ${index + 1}</td>
+        <td>${stat.bought}</td>
+        <td>${stat.spent} kr</td>
+        <td>${stat.wins1}</td>
+        <td>${stat.wins2}</td>
+        <td>${stat.wins3}</td>
+        <td>${stat.won} kr</td>
+      </tr>
+    `;
+  }).join("");
+
+  $("adultStats").innerHTML = `
+    <table class="stats-table">
+      <thead>
+        <tr>
+          <th>Spelare</th>
+          <th>Köpta brickor</th>
+          <th>Satsat</th>
+          <th>Pot 1</th>
+          <th>Pot 2</th>
+          <th>Pot 3</th>
+          <th>Vunnit</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+}
+
+function distributeRoundMoney(totalMoney) {
+  if (!adultSession.moneyEnabled || totalMoney <= 0) return;
+
+  const pot1 = Math.floor(totalMoney * 0.20);
+  const pot2 = Math.floor(totalMoney * 0.30);
+  const pot3 = totalMoney - pot1 - pot2;
+
+  adultSession.pots[1] += pot1;
+  adultSession.pots[2] += pot2;
+  adultSession.pots[3] += pot3;
+}
+
+function prepareAdultRound() {
+  const selections = getAdultSelections();
+  const totalCards = selections.reduce(
+    (sum, count) => sum + count,
+    0
+  );
+
+  if (!totalCards) {
+    $("winnerTop").textContent = "Välj minst en bricka.";
+    return false;
+  }
+
+  drawn = [];
+  adultRoundPaid = {
+    1: false,
+    2: false,
+    3: false
+  };
+
+  adultSession.moneyEnabled = $("moneyEnabled").checked;
+
+  selections.forEach((count, index) => {
+    adultSession.stats[index].bought += count;
+
+    if (adultSession.moneyEnabled) {
+      adultSession.stats[index].spent += count * 2;
+    }
+  });
+
+  distributeRoundMoney(
+    adultSession.moneyEnabled ? totalCards * 2 : 0
+  );
+
+  /*
+    Exakt 15 nummer tas bort i hemlighet.
+    75 - 15 = 60 dragbara nummer.
+  */
+
+  const shuffledNumbers = shuffle([...allNumbers]);
+
+  adultHiddenRemoved = shuffledNumbers.slice(0, 15);
+
+  const hiddenSet = new Set(adultHiddenRemoved);
+
+  remaining = shuffle(
+    allNumbers.filter(number => !hiddenSet.has(number))
+  );
+
+  renderAdultCardsPreview();
+  renderAdultPots();
+  renderAdultStats();
+  updateRemainingCount();
+
+  adultRoundPrepared = true;
+
+  return true;
+}
+
+function nextAdultLevel() {
+  if (!adultRoundPaid[1]) return 1;
+  if (!adultRoundPaid[2]) return 2;
+  if (!adultRoundPaid[3]) return 3;
+  return null;
+}
+
+function handleAdultWin(level, winners) {
+  stopGame();
+
+  adultRoundPaid[level] = true;
+  waitingForContinue = level < 3;
+
+  markWinnerCards(winners);
+  updateCompletedRowHighlights();
+
+  let payoutText = "";
+
+  if (adultSession.moneyEnabled) {
+    const pot = adultSession.pots[level];
+
+    const share = Math.floor(pot / winners.length);
+    const remainder = pot - share * winners.length;
+
+    const payouts = {};
+
+    winners.forEach(winner => {
+      const player = winner.playerIndex;
+
+      payouts[player] = (payouts[player] || 0) + share;
+
+      const stat = adultSession.stats[player];
+
+      stat.won += share;
+
+      if (level === 1) stat.wins1++;
+      if (level === 2) stat.wins2++;
+      if (level === 3) stat.wins3++;
+    });
+
+    adultSession.pots[level] = 0;
+
+    if (level === 1) {
+      adultSession.pots[2] += remainder;
+    } else {
+      adultSession.pots[3] += remainder;
+    }
+
+    payoutText =
+      " | " +
+      Object.entries(payouts).map(([player, amount]) => {
+        return (
+          "Spelare " + (Number(player) + 1) +
+          ": " + amount + " kr"
+        );
+      }).join(" | ");
+  } else {
+    winners.forEach(winner => {
+      const stat = adultSession.stats[winner.playerIndex];
+
+      if (level === 1) stat.wins1++;
+      if (level === 2) stat.wins2++;
+      if (level === 3) stat.wins3++;
+    });
+  }
+
+  $("winnerTop").textContent =
+    "BINGO! " +
+    formatWinnerNames(winners) +
+    payoutText;
+
+  playSound(bingoSound);
+
+  renderAdultPots();
+  renderAdultStats();
+
+  if (level === 3) {
+    gameFinished = true;
+
+    $("continueBtn").style.display = "none";
+    $("actionBtn").style.display = "inline-flex";
+    $("actionBtn").textContent = "Starta nytt spel";
+    $("actionBtn").dataset.action = "new-game";
+  } else {
+    $("continueBtn").style.display = "inline-flex";
+  }
+
+  updateStatus();
+}
+
+function checkAdultWin() {
+  const level = nextAdultLevel();
+
+  if (level === null) return false;
+
+  const winners = getWinnersForLevel(level);
+
+  if (winners.length) {
+    handleAdultWin(level, winners);
+    return true;
+  }
+
+  return false;
+}
+
+/* =====================================================
+   STANDARD OCH 3 NIVÅER
+===================================================== */
+
+function evaluateNormalWin() {
+  const level = isThreeLevelMode() ? currentLevel : 1;
+  const winners = getWinnersForLevel(level);
+
+  if (!winners.length) return false;
+
+  stopGame();
+
+  markWinnerCards(winners);
+  updateCompletedRowHighlights();
+
+  $("winnerTop").textContent =
+    "BINGO! " + formatWinnerNames(winners);
+
+  playSound(bingoSound);
+
+  if (!isThreeLevelMode() || currentLevel === 3) {
+    gameFinished = true;
+
+    $("actionBtn").style.display = "inline-flex";
+    $("actionBtn").textContent = "Starta nytt spel";
+    $("actionBtn").dataset.action = "new-game";
+  } else {
+    waitingForContinue = true;
+    $("continueBtn").style.display = "inline-flex";
+  }
+
+  updateStatus();
+  return true;
+}
+
+/* =====================================================
+   DRAGNING AV NUMMER
+===================================================== */
+
+function finishRound() {
+  stopGame();
+
+  if (isAdultMode()) {
+    adultRoundEnded = true;
+    adultRoundPrepared = false;
+
+    $("winnerTop").textContent =
+      "Rundan är slut. Ingen Bingo 3 efter 60 drag.";
+
+    $("actionBtn").style.display = "inline-flex";
+    $("actionBtn").textContent = "Nästa runda";
+    $("actionBtn").dataset.action = "next-round";
+  } else {
+    gameFinished = true;
+
+    $("winnerTop").textContent = "Alla nummer är dragna.";
+
+    $("actionBtn").style.display = "inline-flex";
+    $("actionBtn").textContent = "Starta nytt spel";
+    $("actionBtn").dataset.action = "new-game";
+  }
+
+  updateStatus();
+}
+
+function drawNumber() {
+  if (
+    waitingForContinue ||
+    gameFinished ||
+    adultRoundEnded
+  ) {
+    return;
+  }
+
+  if (!remaining.length) {
+    finishRound();
+    return;
+  }
+
+  const number = remaining.shift();
+  const letter = getLetter(number);
+
+  drawn.push(number);
+
+  $("current-letter").textContent = letter;
+  $("current-number").textContent = number;
+
+  updateHistory();
+  updateRemainingCount();
+
+  if (!isPaperMode()) {
+    markCards(number);
+    updateCompletedRowHighlights();
+  }
+
+  playDrawSound(letter, number);
+
+  if (isAdultMode()) {
+    checkAdultWin();
+  } else if (!isPaperMode()) {
+    evaluateNormalWin();
+  }
+
+  if (
+    remaining.length === 0 &&
+    !waitingForContinue &&
+    !gameFinished &&
+    !adultRoundEnded
+  ) {
+    finishRound();
+  }
+}
+
+/* =====================================================
+   START AV SPELLÄGEN
+===================================================== */
+
+function startPaperGame() {
+  if (
+    intervalId !== null ||
+    waitingForContinue ||
+    gameFinished
+  ) {
+    return;
+  }
+
+  if (!gameStarted) {
+    remaining = shuffle([...allNumbers]);
+    drawn = [];
+
+    $("cards").innerHTML = "";
+    $("winnerTop").textContent = "";
+
+    gameStarted = true;
+  }
+
+  drawNumber();
+
+  if (!gameFinished && !waitingForContinue) {
+    intervalId = setInterval(
+      drawNumber,
+      Number($("paperSpeed").value)
+    );
+  }
+}
+
+function startAdultGame() {
+  if (
+    intervalId !== null ||
+    waitingForContinue ||
+    gameFinished ||
+    adultRoundEnded
+  ) {
+    return;
+  }
+
+  if (!adultRoundPrepared) {
+    if (!prepareAdultRound()) return;
+  }
+
+  gameStarted = true;
+
+  drawNumber();
+
+  if (
+    !waitingForContinue &&
+    !gameFinished &&
+    !adultRoundEnded
+  ) {
+    intervalId = setInterval(drawNumber, 5000);
+  }
+}
+
+function startNormalGame() {
+  if (
+    intervalId !== null ||
+    waitingForContinue ||
+    gameFinished
+  ) {
+    return;
+  }
+
+  if (!gameStarted) {
+    remaining = shuffle([...allNumbers]);
+    drawn = [];
+    gameStarted = true;
+  }
+
+  drawNumber();
+
+  if (!waitingForContinue && !gameFinished) {
+    intervalId = setInterval(drawNumber, 5000);
+  }
+}
+
+function startGame() {
+  if (isPaperMode()) {
+    startPaperGame();
+  } else if (isAdultMode()) {
+    startAdultGame();
+  } else {
+    startNormalGame();
+  }
+}
+
+/* =====================================================
+   FORTSÄTT EFTER BINGO
+===================================================== */
+
+function continueAfterWin() {
+  if (!waitingForContinue) return;
+
+  waitingForContinue = false;
+
+  clearWinnerCards();
+
+  $("winnerTop").textContent = "";
+  $("continueBtn").style.display = "none";
+
+  if (isPaperMode()) {
+    if (!remaining.length) {
+      finishRound();
+      return;
+    }
+
+    intervalId = setInterval(
+      drawNumber,
+      Number($("paperSpeed").value)
+    );
+
+    return;
+  }
+
+  if (isAdultMode()) {
+    if (checkAdultWin()) return;
+
+    if (!remaining.length) {
+      finishRound();
+      return;
+    }
+
+    intervalId = setInterval(drawNumber, 5000);
+    return;
+  }
+
+  currentLevel++;
+  updateStatus();
+
+  if (getWinnersForLevel(currentLevel).length) {
+    evaluateNormalWin();
+    return;
+  }
+
+  if (!remaining.length) {
+    finishRound();
+    return;
+  }
+
+  intervalId = setInterval(drawNumber, 5000);
+}
+
+/* =====================================================
+   PAPPERSBINGO – BINGOKNAPP
+===================================================== */
+
+function paperBingoPause() {
+  if (
+    !isPaperMode() ||
+    !gameStarted ||
+    !drawn.length ||
+    waitingForContinue ||
+    gameFinished
+  ) {
+    return;
+  }
+
+  stopGame();
+
+  waitingForContinue = true;
+
+  $("winnerTop").textContent =
+    "BINGO! Kontrollera brickan.";
+
+  $("continueBtn").style.display = "inline-flex";
+
+  playSound(bingoSound);
+}
+
+/* =====================================================
+   ÅTERSTÄLLNING
+===================================================== */
+
+function resetAdultSession() {
+  adultSession.round = 1;
+  adultSession.moneyEnabled = $("moneyEnabled").checked;
+
+  adultSession.pots = {
+    1: 0,
+    2: 0,
+    3: 0
+  };
+
+  adultSession.stats = Array.from(
+    { length: 10 },
+    () => ({
+      bought: 0,
+      spent: 0,
+      wins1: 0,
+      wins2: 0,
+      wins3: 0,
+      won: 0
+    })
+  );
+
+  adultRoundPaid = {
+    1: false,
+    2: false,
+    3: false
+  };
+
+  adultRoundPrepared = false;
+  adultRoundEnded = false;
+
+  renderAdultPots();
+  renderAdultStats();
+}
+
+function resetGame() {
+  stopGame();
+  stopSpeech();
+
+  /*
+    Musiken stoppas INTE här.
+    Den fortsätter oberoende av bingot.
+  */
+
+  remaining = [];
+  drawn = [];
+
+  currentLevel = 1;
+  waitingForContinue = false;
+  gameFinished = false;
+  gameStarted = false;
+
+  adultRoundEnded = false;
+  adultRoundPrepared = false;
+
+  $("current-letter").textContent = "-";
+  $("current-number").textContent = "";
+
+  $("winnerTop").textContent = "";
+  $("remainingCount").textContent = "";
+  $("history").textContent = "";
+
+  $("continueBtn").style.display = "none";
+  $("actionBtn").style.display = "none";
+
+  $("cards").innerHTML = "";
+
+  if (isAdultMode()) {
+    resetAdultSession();
+    renderAdultCardsPreview();
+  } else if (!isPaperMode()) {
+    renderNormalCards(Number($("playerCount").value));
+  }
+
+  updateRemainingCount();
+  updateStatus();
+}
+
+function refreshModeUI() {
+  const adult = isAdultMode();
+  const paper = isPaperMode();
+
+  $("normalSettings").classList.toggle(
+    "hidden",
+    adult || paper
+  );
+
+  $("adultSettingsTop").classList.toggle(
+    "hidden",
+    !adult
+  );
+
+  $("adultConfigWrap").classList.toggle(
+    "hidden",
+    !adult
+  );
+
+  $("adultPotsWrap").classList.toggle(
+    "hidden",
+    !adult
+  );
+
+  $("adultStatsWrap").classList.toggle(
+    "hidden",
+    !adult
+  );
+
+  $("paperSettings").classList.toggle(
+    "hidden",
+    !paper
+  );
+
+  updateStatus();
+}
+
+function nextAdultRound() {
+  stopGame();
+  stopSpeech();
+
+  adultSession.round++;
+
+  drawn = [];
+  remaining = [];
+
+  adultRoundEnded = false;
+  adultRoundPrepared = false;
+  waitingForContinue = false;
+  gameFinished = false;
+  gameStarted = false;
+
+  adultRoundPaid = {
+    1: false,
+    2: false,
+    3: false
+  };
+
+  $("current-letter").textContent = "-";
+  $("current-number").textContent = "";
+
+  $("winnerTop").textContent = "";
+  $("history").textContent = "";
+
+  $("actionBtn").style.display = "none";
+  $("continueBtn").style.display = "none";
+
+  renderAdultCardsPreview();
+  updateRemainingCount();
+  renderAdultPots();
+  updateStatus();
+}
+
+/* =====================================================
+   KNAPPAR OCH HÄNDELSER
+===================================================== */
+
+$("startBtn").addEventListener("click", startGame);
+
+$("resetBtn").addEventListener("click", resetGame);
+
+$("continueBtn").addEventListener(
+  "click",
+  continueAfterWin
+);
+
+$("toggleSpeakBtn").addEventListener("click", () => {
+  speakEnabled = !speakEnabled;
+
+  $("toggleSpeakBtn").textContent =
+    "🔊 Tal: " + (speakEnabled ? "På" : "Av");
+});
+
+$("bingoBtn").addEventListener("click", () => {
+  if (isPaperMode()) {
+    paperBingoPause();
+  } else {
+    playSound(bingoSound);
+  }
+});
+
+$("actionBtn").addEventListener("click", () => {
+  if ($("actionBtn").dataset.action === "next-round") {
+    nextAdultRound();
+  } else {
+    resetGame();
+    startGame();
+  }
+});
+
+$("gameMode").addEventListener("change", () => {
+  refreshModeUI();
+  resetGame();
+});
+
+$("playerCount").addEventListener("change", () => {
+  if (!isAdultMode() && !isPaperMode()) {
+    resetGame();
+  }
+});
+
+$("paperSpeed").addEventListener("change", () => {
+  if (isPaperMode() && intervalId !== null) {
+    stopGame();
+
+    intervalId = setInterval(
+      drawNumber,
+      Number($("paperSpeed").value)
+    );
+  }
+});
+
+$("moneyEnabled").addEventListener("change", () => {
+  if (!adultRoundPrepared) {
+    adultSession.moneyEnabled =
+      $("moneyEnabled").checked;
+
+    renderAdultPots();
+  }
+});
+
+/* =====================================================
+   STARTA HEMSIDAN
+===================================================== */
+
+function initialize() {
+  createAdultPlayerConfig();
+
+  loadMusicSettings();
+
+  refreshModeUI();
+  resetGame();
+
+  /*
+    Försök starta musiken direkt när
+    besökaren öppnar hemsidan.
+  */
+
+  playMusic();
+}
+
+initialize();
+
+</script>
+
+<script>
+"use strict";
+
+/* =====================================================
+   DESIGN-TILLÄGG
+   Rör inte spellogiken – lyssnar bara på ändringar
+   och ritar kulan, nummertavlan och konfettin.
+===================================================== */
+
+(function () {
+  const letterColors = {
+    B: "var(--B)",
+    I: "var(--I)",
+    N: "var(--N)",
+    G: "var(--G)",
+    O: "var(--O)"
+  };
+
+  const ball = document.getElementById("current");
+  const letterEl = document.getElementById("current-letter");
+  const board = document.getElementById("numberBoard");
+  const recent = document.getElementById("recentBalls");
+  const drawnCount = document.getElementById("drawnCount");
+  const winnerEl = document.getElementById("winnerTop");
+
+  /* ---------- Nummertavla 1–75 ---------- */
+
+  const cells = {};
+
+  Object.entries(ranges).forEach(([letter, [from, to]]) => {
+    const head = document.createElement("div");
+    head.className = "nb-letter";
+    head.style.setProperty("--c", letterColors[letter]);
+    head.textContent = letter;
+    board.appendChild(head);
+
+    for (let n = from; n <= to; n++) {
+      const cell = document.createElement("div");
+      cell.className = "nb-cell";
+      cell.style.setProperty("--c", letterColors[letter]);
+      cell.textContent = n;
+      cells[n] = cell;
+      board.appendChild(cell);
+    }
+  });
+
+  function renderBoard() {
+    const drawnSet = new Set(drawn);
+    const last = drawn[drawn.length - 1];
+
+    Object.entries(cells).forEach(([n, cell]) => {
+      const number = Number(n);
+      cell.classList.toggle("on", drawnSet.has(number));
+      cell.classList.toggle("last", number === last);
+    });
+
+    drawnCount.textContent = drawn.length + " / 75";
+
+    recent.innerHTML = "";
+    drawn.slice(-6, -1).reverse().forEach(number => {
+      const mini = document.createElement("div");
+      const letter = getLetter(number);
+      mini.className = "mini-ball";
+      mini.style.setProperty("--c", letterColors[letter]);
+      mini.textContent = number;
+      recent.appendChild(mini);
+    });
+  }
+
+  /* ---------- Bingokulan ---------- */
+
+  function renderBall() {
+    const letter = letterEl.textContent.trim();
+    const isLetter = Object.prototype.hasOwnProperty.call(ranges, letter);
+
+    ball.classList.toggle("empty", !isLetter);
+
+    if (isLetter) {
+      ball.dataset.letter = letter;
+      ball.classList.remove("pop");
+      void ball.offsetWidth; // starta om animationen
+      ball.classList.add("pop");
+    } else {
+      delete ball.dataset.letter;
+    }
+  }
+
+  new MutationObserver(() => {
+    renderBall();
+    renderBoard();
+  }).observe(document.getElementById("current-number"), {
+    childList: true,
+    characterData: true,
+    subtree: true
+  });
+
+  new MutationObserver(renderBoard).observe(
+    document.getElementById("history"),
+    { childList: true, characterData: true, subtree: true }
+  );
+
+  /* ---------- Konfetti vid BINGO ---------- */
+
+  const canvas = document.getElementById("confetti");
+  const ctx = canvas.getContext("2d");
+  const reduceMotion =
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  let pieces = [];
+  let animating = false;
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+
+  function launchConfetti() {
+    if (reduceMotion) return;
+
+    const colors = ["#3b82f6", "#ef4444", "#a855f7", "#22c55e", "#f59e0b", "#ff4d8d", "#facc15"];
+
+    for (let i = 0; i < 160; i++) {
+      pieces.push({
+        x: canvas.width / 2 + (Math.random() - 0.5) * 200,
+        y: canvas.height * 0.35,
+        vx: (Math.random() - 0.5) * 16,
+        vy: Math.random() * -14 - 4,
+        size: Math.random() * 8 + 5,
+        rotation: Math.random() * Math.PI,
+        spin: (Math.random() - 0.5) * 0.3,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 0
+      });
+    }
+
+    if (!animating) {
+      animating = true;
+      requestAnimationFrame(tick);
+    }
+  }
+
+  function tick() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    pieces.forEach(p => {
+      p.vy += 0.35;
+      p.vx *= 0.99;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rotation += p.spin;
+      p.life++;
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rotation);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+      ctx.restore();
+    });
+
+    pieces = pieces.filter(p => p.y < canvas.height + 40 && p.life < 400);
+
+    if (pieces.length) {
+      requestAnimationFrame(tick);
+    } else {
+      animating = false;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+
+  let lastWinnerText = "";
+
+  new MutationObserver(() => {
+    const text = winnerEl.textContent;
+
+    if (text.startsWith("BINGO") && text !== lastWinnerText) {
+      launchConfetti();
+    }
+
+    lastWinnerText = text;
+  }).observe(winnerEl, {
+    childList: true,
+    characterData: true,
+    subtree: true
+  });
+
+  renderBall();
+  renderBoard();
+})();
+</script>
+
+</body>
+</html>
