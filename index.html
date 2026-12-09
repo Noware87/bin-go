@@ -326,10 +326,20 @@ a:focus-visible {
   accent-color: var(--accent);
 }
 
+.vol-btn {
+  width: 44px;
+  padding: 0;
+  font-size: 24px;
+  font-weight: 800;
+  border-radius: 50%;
+}
+
 #volumeValue {
-  min-width: 40px;
-  font-size: 13px;
-  color: var(--muted);
+  min-width: 48px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
   font-variant-numeric: tabular-nums;
 }
 
@@ -917,6 +927,14 @@ a:focus-visible {
         </select>
       </div>
 
+      <div>
+        <label class="field-label" for="voiceSelect">Röst</label>
+        <select id="voiceSelect">
+          <option value="nima" selected>Nima</option>
+          <option value="loket">Loket</option>
+        </select>
+      </div>
+
       <div id="adultSettingsTop" class="hidden">
         <label class="switch">
           <input type="checkbox" id="moneyEnabled">
@@ -947,7 +965,7 @@ a:focus-visible {
     <a
       id="printBtn"
       class="action-link"
-      href="https://bingoo-8vrz.onrender.com/bingo.pdf"
+      href="bingo.pdf"
       target="_blank"
       rel="noopener noreferrer"
     >🖨️ Skriv ut brickor</a>
@@ -971,6 +989,7 @@ a:focus-visible {
       <option value="jazz.mp3">Jazz</option>
       <option value="jazz1.mp3">Jazz 1</option>
       <option value="jazz2.mp3">Jazz 2</option>
+      <option value="bingo-groove.mp3">Bingo Groove (ny)</option>
     </select>
 
     <div class="music-buttons">
@@ -981,9 +1000,11 @@ a:focus-visible {
     </div>
 
     <div class="volume">
-      <label class="field-label" for="musicVolume">Volym bakgrundsmusik</label>
-      <input type="range" id="musicVolume" min="0" max="100" value="30">
-      <span id="volumeValue">30%</span>
+      <span class="field-label">Volym bakgrundsmusik</span>
+      <button id="volumeDownBtn" class="vol-btn" type="button" aria-label="Sänk volymen på bakgrundsmusiken">−</button>
+      <span id="volumeValue" aria-live="polite">30%</span>
+      <button id="volumeUpBtn" class="vol-btn" type="button" aria-label="Höj volymen på bakgrundsmusiken">+</button>
+      <input type="range" id="musicVolume" class="hidden" min="0" max="100" step="10" value="30" tabindex="-1" aria-hidden="true">
     </div>
   </div>
 
@@ -1057,15 +1078,30 @@ a:focus-visible {
 <canvas id="confetti" aria-hidden="true"></canvas>
 
 <audio id="bgm" preload="auto"></audio>
-<audio id="ding" src="https://bingoo-8vrz.onrender.com/audio/ding.mp3"></audio>
-<audio id="bingoSound" src="https://bingoo-8vrz.onrender.com/audio/bingo.mp3"></audio>
+<audio id="ding" src="audio/background/ding.mp3"></audio>
+<audio id="bingoSound" src="audio/background/bingo.mp3"></audio>
 
 <script>
 "use strict";
 
-/* Ljudfiler och PDF hämtas från den gamla sajten (repot Noware87/bingoo på Render) */
-const FILE_BASE = "https://bingoo-8vrz.onrender.com/";
-const AUDIO_BASE = FILE_BASE + "audio/";
+/*
+  Ljudfiler i repot:
+  audio/background/  bakgrundsmusik + ding.mp3 + bingo.mp3
+  audio/nima/        Nimas röst: B.mp3 ... O.mp3 och 1.mp3 ... 75.mp3
+  audio/bingo/       Lokets röst: classic_1.mp3 ... classic_75.mp3
+*/
+const AUDIO_BASE = "audio/";
+const MUSIC_BASE = AUDIO_BASE + "background/";
+
+const voices = {
+  nima: (letter, number) => [
+    AUDIO_BASE + "nima/" + letter + ".mp3",
+    AUDIO_BASE + "nima/" + number + ".mp3"
+  ],
+  loket: (letter, number) => [
+    AUDIO_BASE + "bingo/classic_" + number + ".mp3"
+  ]
+};
 
 /* =====================================================
    GRUNDINSTÄLLNINGAR
@@ -1126,7 +1162,8 @@ const musicFiles = [
   "halloween.mp3",
   "jazz.mp3",
   "jazz1.mp3",
-  "jazz2.mp3"
+  "jazz2.mp3",
+  "bingo-groove.mp3"
 ];
 
 const bgm = $("bgm");
@@ -1165,7 +1202,7 @@ function loadMusicSettings() {
     if (savedVolume !== null) {
       const value = Number(savedVolume);
       if (Number.isFinite(value)) {
-        musicVolume.value = Math.max(0, Math.min(100, value));
+        musicVolume.value = Math.round(Math.max(0, Math.min(100, value)) / 10) * 10;
       }
     }
 
@@ -1179,9 +1216,83 @@ function loadMusicSettings() {
   loadSelectedMusic();
 }
 
+/*
+  iPhone/iPad låter inte sidor ändra bgm.volume.
+  Därför skickas musiken genom en volymkontroll
+  i Web Audio när webbläsaren stöder det.
+*/
+let audioContext = null;
+let musicGain = null;
+
+/*
+  Skapas vid första tryck/knapptryckning (webbläsare kräver det).
+  Samma ljudmotor används för rösten, så uppläsningen
+  fungerar även på iPhone när numren dras automatiskt.
+*/
+function setupAudio() {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return;
+
+  try {
+    if (!audioContext) {
+      // Spela även när iPhone står på ljudlöst
+      if (navigator.audioSession) {
+        navigator.audioSession.type = "playback";
+      }
+
+      audioContext = new AudioCtx();
+    }
+
+    if (!musicGain) {
+      const source = audioContext.createMediaElementSource(bgm);
+      musicGain = audioContext.createGain();
+      source.connect(musicGain);
+      musicGain.connect(audioContext.destination);
+      updateMusicVolume();
+    }
+
+    if (audioContext.state === "suspended") {
+      audioContext.resume().catch(() => {});
+    }
+  } catch (error) {
+    // Faller tillbaka på vanlig uppspelning
+  }
+}
+
+function setupMusicGain() {
+  setupAudio();
+}
+
+function resumeAudioContext() {
+  if (audioContext && audioContext.state !== "running") {
+    audioContext.resume().catch(() => {});
+  }
+}
+
+["pointerdown", "touchend", "click", "keydown"].forEach(eventName => {
+  document.addEventListener(eventName, setupAudio, true);
+});
+
 function updateMusicVolume() {
-  bgm.volume = Number(musicVolume.value) / 100;
+  const volume = Number(musicVolume.value) / 100;
+
+  if (musicGain) {
+    musicGain.gain.value = volume;
+    bgm.volume = 1;
+  } else {
+    bgm.volume = volume;
+  }
+
   $("volumeValue").textContent = musicVolume.value + "%";
+  $("volumeDownBtn").disabled = Number(musicVolume.value) <= 0;
+  $("volumeUpBtn").disabled = Number(musicVolume.value) >= 100;
+}
+
+function changeMusicVolume(step) {
+  const value = Math.max(0, Math.min(100, Number(musicVolume.value) + step));
+  musicVolume.value = value;
+  updateMusicVolume();
+  saveMusicSettings();
 }
 
 function updateMusicStatus(message = "") {
@@ -1250,7 +1361,7 @@ function loadSelectedMusic() {
     return;
   }
 
-  bgm.src = AUDIO_BASE + musicSelect.value;
+  bgm.src = MUSIC_BASE + musicSelect.value;
   bgm.load();
 
   updatePlayPauseButton();
@@ -1267,6 +1378,9 @@ async function playMusic() {
   if (!bgm.getAttribute("src")) {
     loadSelectedMusic();
   }
+
+  updateMusicVolume();
+  resumeAudioContext();
 
   try {
     await bgm.play();
@@ -1337,6 +1451,14 @@ musicSelect.addEventListener("change", () => {
   loadSelectedMusic();
   saveMusicSettings();
   playMusic();
+});
+
+$("volumeDownBtn").addEventListener("click", () => {
+  changeMusicVolume(-10);
+});
+
+$("volumeUpBtn").addEventListener("click", () => {
+  changeMusicVolume(10);
 });
 
 musicVolume.addEventListener("input", () => {
@@ -1473,13 +1595,86 @@ function stopSpeech() {
 }
 
 function playSound(audioElement) {
+  // Via ljudmotorn när den är igång (fungerar även på iPhone)
+  if (audioContext && audioContext.state === "running") {
+    loadSpeechBuffer(audioElement.getAttribute("src"))
+      .then(buffer => {
+        const source = audioContext.createBufferSource();
+        source.buffer = buffer;
+        source.connect(audioContext.destination);
+        source.start();
+      })
+      .catch(() => {});
+    return;
+  }
+
   try {
     audioElement.currentTime = 0;
     audioElement.play().catch(() => {});
   } catch (error) {}
 }
 
-function playDrawSound(letter, number) {
+const speechBuffers = new Map();
+
+function loadSpeechBuffer(url) {
+  if (!speechBuffers.has(url)) {
+    const promise = fetch(url)
+      .then(response => {
+        if (!response.ok) throw new Error("Saknas: " + url);
+        return response.arrayBuffer();
+      })
+      .then(data => new Promise((resolve, reject) => {
+        audioContext.decodeAudioData(data, resolve, reject);
+      }))
+      .catch(error => {
+        speechBuffers.delete(url);
+        throw error;
+      });
+
+    speechBuffers.set(url, promise);
+  }
+
+  return speechBuffers.get(url);
+}
+
+function playClip(url, sequence) {
+  return new Promise(resolve => {
+    if (sequence !== speechSequence) return resolve();
+
+    // Ljudmotorn: fungerar även när nummer dras automatiskt på iPhone
+    if (audioContext && audioContext.state === "running") {
+      loadSpeechBuffer(url)
+        .then(buffer => {
+          if (sequence !== speechSequence) return resolve();
+
+          const source = audioContext.createBufferSource();
+          source.buffer = buffer;
+          source.connect(audioContext.destination);
+          source.onended = resolve;
+
+          activeSpeech = {
+            pause: () => {
+              try { source.stop(); } catch (error) {}
+              resolve();
+            }
+          };
+
+          source.start();
+        })
+        .catch(() => resolve());
+      return;
+    }
+
+    // Reserv: vanlig ljudfil
+    const audio = new Audio(url);
+    activeSpeech = audio;
+    audio.addEventListener("ended", resolve, { once: true });
+    audio.addEventListener("error", resolve, { once: true });
+    audio.play().catch(resolve);
+  });
+}
+
+async function playDrawSound(letter, number) {
   stopSpeech();
 
   if (!speakEnabled) {
@@ -1488,21 +1683,41 @@ function playDrawSound(letter, number) {
   }
 
   const sequence = speechSequence;
+  const voice = voices[$("voiceSelect").value] || voices.nima;
 
-  const letterAudio = new Audio(AUDIO_BASE + letter + ".mp3");
-  activeSpeech = letterAudio;
-
-  letterAudio.addEventListener("ended", () => {
+  for (const url of voice(letter, number)) {
+    await playClip(url, sequence);
     if (sequence !== speechSequence) return;
-
-    const numberAudio = new Audio(AUDIO_BASE + number + ".mp3");
-    activeSpeech = numberAudio;
-
-    numberAudio.play().catch(() => {});
-  }, { once: true });
-
-  letterAudio.play().catch(() => {});
+  }
 }
+
+function saveVoice() {
+  try {
+    localStorage.setItem("bingoVoice", $("voiceSelect").value);
+  } catch (error) {}
+}
+
+function loadVoice() {
+  try {
+    const saved = localStorage.getItem("bingoVoice");
+    if (saved && voices[saved]) $("voiceSelect").value = saved;
+  } catch (error) {}
+}
+
+$("voiceSelect").addEventListener("change", () => {
+  saveVoice();
+
+  // Spela ett provljud så man hör rösten direkt
+  if (!gameStarted || intervalId === null) {
+    stopSpeech();
+    const wasEnabled = speakEnabled;
+    speakEnabled = true;
+    playDrawSound("B", 1);
+    speakEnabled = wasEnabled;
+  }
+});
+
+loadVoice();
 
 /* =====================================================
    BINGOBRICKOR
