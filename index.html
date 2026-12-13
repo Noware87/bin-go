@@ -871,7 +871,7 @@ html.tv body {
 }
 
 html.tv .app {
-  position: absolute;
+  position: fixed;
   top: 0;
   left: 0;
   width: 1920px;
@@ -880,7 +880,6 @@ html.tv .app {
   margin: 0;
   padding: 22px 26px;
   gap: 18px;
-  transform-origin: 0 0;
   display: grid;
   grid-template-columns: 500px minmax(0, 1fr) 640px;
   grid-template-rows: auto minmax(0, 1fr) auto;
@@ -3171,11 +3170,25 @@ initialize();
     return root.classList.contains("tv");
   }
 
+  // Skärmens verkliga storlek. TV-webbläsare kan rapportera ett för stort
+  // fönster (innerWidth), så den minsta rimliga mätningen används.
+  function screenSize() {
+    const widths = [window.innerWidth, document.documentElement.clientWidth, window.screen && screen.width];
+    const heights = [window.innerHeight, document.documentElement.clientHeight, window.screen && screen.height];
+    const pick = list => Math.min(...list.filter(v => v && v > 100));
+    return { w: pick(widths), h: pick(heights) };
+  }
+
   function fitPage() {
-    const scale = Math.min(window.innerWidth / BASE_W, window.innerHeight / BASE_H);
-    const x = (window.innerWidth - BASE_W * scale) / 2;
-    const y = (window.innerHeight - BASE_H * scale) / 2;
-    app.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+    const { w, h } = screenSize();
+    const scale = Math.min(w / BASE_W, h / BASE_H);
+    const x = (w - BASE_W * scale) / 2;
+    const y = (h - BASE_H * scale) / 2;
+
+    // zoom krymper även layouten, så sidan blir aldrig bredare än skärmen
+    app.style.zoom = scale;
+    app.style.left = x / scale + "px";
+    app.style.top = y / scale + "px";
   }
 
   function hasSideContent() {
@@ -3215,7 +3228,9 @@ initialize();
   function fitAll() {
     fitQueued = false;
     if (!isTv()) {
-      app.style.transform = "";
+      app.style.zoom = "";
+      app.style.left = "";
+      app.style.top = "";
       inner.style.transform = "";
       inner.style.width = "";
       root.classList.remove("side-empty");
