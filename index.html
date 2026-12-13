@@ -881,16 +881,25 @@ html.tv .app {
   padding: 22px 26px;
   gap: 18px;
   display: grid;
-  grid-template-columns: 500px minmax(0, 1fr) 640px;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  --cell: 50px;
+  grid-template-columns: 470px minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
   grid-template-areas:
-    "brand controls controls"
-    "stage  board   side"
-    "music  board   side";
+    "brand controls"
+    "stage board"
+    "stage side"
+    "music side";
 }
 
+/* Utan brickor (t.ex. pappersbingo) får nummertavlan hela ytan */
 html.tv.side-empty .app {
-  grid-template-columns: 500px minmax(0, 1fr) 0;
+  --cell: 76px;
+  grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr) auto;
+  grid-template-areas:
+    "brand controls"
+    "stage board"
+    "stage board"
+    "music board";
 }
 
 html.tv.side-empty #sideArea { display: none; }
@@ -928,9 +937,29 @@ html.tv #current-letter { font-size: 32px; }
 html.tv .board {
   grid-area: board;
   min-height: 0;
+  padding: 14px 20px;
+  gap: 8px;
 }
 
-html.tv .nb-cell { font-size: 15px; }
+html.tv #numberBoard {
+  grid-template-columns: calc(var(--cell) * 0.9) repeat(15, var(--cell));
+  gap: 7px;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+html.tv .nb-letter {
+  width: auto;
+  font-size: calc(var(--cell) * 0.45);
+}
+
+html.tv .nb-cell {
+  width: var(--cell);
+  height: var(--cell);
+  font-size: calc(var(--cell) * 0.36);
+}
+
+html.tv.side-empty .board { justify-content: center; }
 
 html.tv .music-panel {
   grid-area: music;
