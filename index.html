@@ -840,41 +840,162 @@ a:focus-visible {
   z-index: 50;
 }
 
+
+/* ---------- Sidokolumn (brickor m.m.) ---------- */
+
+#sideArea,
+#sideInner {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* =====================================================
+   TV-LÄGE
+   Används i TV-appen (eller med ?tv=1 i adressen).
+   Hela sidan ritas på en 1920×1080-yta som skalas
+   så att allt får plats på skärmen, och brickorna
+   krymps tills alla syns.
+===================================================== */
+
+html.tv,
+html.tv body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+html.tv body {
+  padding: 0;
+  background-attachment: scroll;
+}
+
+html.tv .app {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: 1080px;
+  max-width: none;
+  margin: 0;
+  padding: 22px 26px;
+  gap: 18px;
+  transform-origin: 0 0;
+  display: grid;
+  grid-template-columns: 500px minmax(0, 1fr) 640px;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "brand controls controls"
+    "stage  board   side"
+    "music  board   side";
+}
+
+html.tv.side-empty .app {
+  grid-template-columns: 500px minmax(0, 1fr) 0;
+}
+
+html.tv.side-empty #sideArea { display: none; }
+
+html.tv .brand {
+  grid-area: brand;
+  justify-content: flex-start;
+  padding: 0;
+}
+
+html.tv h1 { font-size: 40px; }
+
+html.tv .controls {
+  grid-area: controls;
+  padding: 10px 14px;
+}
+
+html.tv .stage-grid { display: contents; }
+
+html.tv .stage {
+  grid-area: stage;
+  justify-content: center;
+  min-height: 0;
+  padding: 18px;
+}
+
+html.tv #current {
+  width: 250px;
+  height: 250px;
+}
+
+html.tv #current-number { font-size: 72px; }
+html.tv #current-letter { font-size: 32px; }
+
+html.tv .board {
+  grid-area: board;
+  min-height: 0;
+}
+
+html.tv .nb-cell { font-size: 15px; }
+
+html.tv .music-panel {
+  grid-area: music;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+html.tv .music-row { justify-content: center; }
+
+html.tv #musicSelect { flex: 1; }
+
+html.tv #musicStatus { text-align: center; }
+
+html.tv #sideArea {
+  grid-area: side;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+html.tv #sideInner {
+  transform-origin: 0 0;
+  flex-shrink: 0;
+}
+
+html.tv .adult-board {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
 /* ---------- Mobil ---------- */
 
 @media (max-width: 900px) {
-  .stage-grid { grid-template-columns: 1fr; }
+  html:not(.tv) .stage-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 700px) {
-  body { padding: 12px 10px 30px; }
+  html:not(.tv) body { padding: 12px 10px 30px; }
 
-  .controls,
-  .music-panel { justify-content: center; }
+  html:not(.tv) .controls,
+  html:not(.tv) .music-panel { justify-content: center; }
 
-  .settings-row,
-  .action-row { justify-content: center; }
+  html:not(.tv) .settings-row,
+  html:not(.tv) .action-row { justify-content: center; }
 
-  .action-row button,
-  .action-row .action-link {
+  html:not(.tv) .action-row button,
+  html:not(.tv) .action-row .action-link {
     flex: 1 1 calc(50% - 10px);
     padding: 0 10px;
     font-size: 14px;
   }
 
-  .action-row .btn-bingo { flex-basis: 100%; }
+  html:not(.tv) .action-row .btn-bingo { flex-basis: 100%; }
 
-  #current { width: 170px; height: 170px; }
-  #current-number { font-size: 48px; }
+  html:not(.tv) #current { width: 170px; height: 170px; }
+  html:not(.tv) #current-number { font-size: 48px; }
 
-  #numberBoard { gap: 3px; }
-  .nb-letter { width: 22px; font-size: 13px; border-radius: 6px; }
-  .nb-cell { font-size: 9px; }
+  html:not(.tv) #numberBoard { gap: 3px; }
+  html:not(.tv) .nb-letter { width: 22px; font-size: 13px; border-radius: 6px; }
+  html:not(.tv) .nb-cell { font-size: 9px; }
 
-  #winnerTop { font-size: 17px; }
+  html:not(.tv) #winnerTop { font-size: 17px; }
 
-  .bingo-card th,
-  .bingo-card td { width: 28px; height: 28px; font-size: 12px; }
+  html:not(.tv) .bingo-card th,
+  html:not(.tv) .bingo-card td { width: 28px; height: 28px; font-size: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1050,6 +1171,9 @@ a:focus-visible {
 
 </div>
 
+<div id="sideArea">
+<div id="sideInner">
+
 <div id="adultConfigWrap" class="hidden">
   <div class="panel">
     <h3>Vuxenläge – välj brickor per spelare</h3>
@@ -1071,6 +1195,9 @@ a:focus-visible {
     <h3>Statistik</h3>
     <div class="stats-scroll" id="adultStats"></div>
   </div>
+</div>
+
+</div>
 </div>
 
 </div>
@@ -3023,6 +3150,117 @@ initialize();
 
   renderBall();
   renderBoard();
+})();
+
+/* =====================================================
+   TV-LÄGE: skala sidan och brickorna så allt syns
+===================================================== */
+
+(function () {
+  const root = document.documentElement;
+  const app = document.querySelector(".app");
+  const side = document.getElementById("sideArea");
+  const inner = document.getElementById("sideInner");
+
+  const BASE_W = 1920;
+  const BASE_H = 1080;
+
+  let fitQueued = false;
+
+  function isTv() {
+    return root.classList.contains("tv");
+  }
+
+  function fitPage() {
+    const scale = Math.min(window.innerWidth / BASE_W, window.innerHeight / BASE_H);
+    const x = (window.innerWidth - BASE_W * scale) / 2;
+    const y = (window.innerHeight - BASE_H * scale) / 2;
+    app.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+  }
+
+  function hasSideContent() {
+    return Array.from(inner.children).some(child =>
+      !child.classList.contains("hidden") && child.offsetHeight > 0
+    );
+  }
+
+  function fitSide() {
+    inner.style.transform = "";
+    inner.style.width = "";
+
+    root.classList.remove("side-empty");
+
+    if (!hasSideContent()) {
+      root.classList.add("side-empty");
+      return;
+    }
+
+    const boxW = side.clientWidth;
+    const boxH = side.clientHeight;
+    if (!boxW || !boxH) return;
+
+    // Prova allt mindre skala tills allt får plats.
+    // Vid mindre skala blir ytan bredare, så fler brickor ryms per rad.
+    let scale = 1;
+    for (let i = 0; i < 40; i++) {
+      inner.style.width = boxW / scale + "px";
+      const height = inner.scrollHeight;
+      if (height * scale <= boxH) break;
+      scale *= 0.93;
+    }
+
+    inner.style.transform = `scale(${scale})`;
+  }
+
+  function fitAll() {
+    fitQueued = false;
+    if (!isTv()) {
+      app.style.transform = "";
+      inner.style.transform = "";
+      inner.style.width = "";
+      root.classList.remove("side-empty");
+      return;
+    }
+    fitPage();
+    fitSide();
+  }
+
+  function queueFit() {
+    if (fitQueued) return;
+    fitQueued = true;
+    requestAnimationFrame(fitAll);
+  }
+
+  // Slå på TV-läge: TV-appen sätter klassen "tv-app", eller ?tv=1 i adressen
+  function checkTvMode() {
+    const params = new URLSearchParams(location.search);
+    const wanted =
+      root.classList.contains("tv-app") ||
+      params.get("tv") === "1" ||
+      params.get("app") === "tv";
+
+    if (wanted !== isTv()) {
+      root.classList.toggle("tv", wanted);
+      queueFit();
+    }
+  }
+
+  new MutationObserver(checkTvMode).observe(root, {
+    attributes: true,
+    attributeFilter: ["class"]
+  });
+
+  // Brickor, pottar och statistik ändras under spelets gång
+  new MutationObserver(queueFit).observe(inner, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["class"]
+  });
+
+  window.addEventListener("resize", queueFit);
+  checkTvMode();
+  queueFit();
 })();
 </script>
 
